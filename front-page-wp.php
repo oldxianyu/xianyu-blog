@@ -26,8 +26,7 @@ if ($wq->have_posts()) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Xianyu · Deep Space Digital Garden</title>
   <meta name="description" content="Xianyu 的个人数字花园 — 深空蓝玻璃拟态 Bento 主页与 3D 实时访客地球" />
-  <link rel="preconnect" href="https://b2.502211.xyz" crossorigin />
-  <link rel="preload" href="https://b2.502211.xyz/file/xianyub2/wp-assets/countries-110m.json" as="fetch" crossorigin />
+  <link rel="preload" href="/wp-content/themes/argon-child/assets/countries-110m.json" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -4146,9 +4145,9 @@ if ($wq->have_posts()) {
     </div>
   </main>
 
-  <!-- 3D 地球依赖（托管至 b2.502211.xyz 边缘强缓存，异常时自动降级为内置 Canvas 3D 地球） -->
-  <script src="https://b2.502211.xyz/file/xianyub2/wp-assets/topojson-client.min.js" defer></script>
-  <script src="https://b2.502211.xyz/file/xianyub2/wp-assets/globe.gl.min.js" defer></script>
+  <!-- 3D 地球依赖（网站同源托管 + Caddy zstd/gzip 压缩，异常时自动降级为内置 Canvas 3D 地球） -->
+  <script src="/wp-content/themes/argon-child/assets/topojson-client.min.js" defer></script>
+  <script src="/wp-content/themes/argon-child/assets/globe.gl.min.js" defer></script>
 
   <script>
     /* =========================================================================
@@ -4186,9 +4185,9 @@ if ($wq->have_posts()) {
         'https://ipapi.co/json/',
         'https://api.ip.sb/geoip'
       ],
-      worldTopoUrl: 'https://b2.502211.xyz/file/xianyub2/wp-assets/countries-110m.json',
+      worldTopoUrl: '/wp-content/themes/argon-child/assets/countries-110m.json',
       worldTopoUrls: [
-        'https://b2.502211.xyz/file/xianyub2/wp-assets/countries-110m.json',
+        '/wp-content/themes/argon-child/assets/countries-110m.json',
         'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json',
         'https://unpkg.com/world-atlas@2/countries-110m.json'
       ],
