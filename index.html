@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>XIANYU · 个人博客</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Averia+Gruesa+Libre&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-bg: #d4e8f3;
+      --color-brand: #2fcbe7;
+      --color-brand-secondary: #1caed0;
+      --color-accent-warm: #f7c96e;
+      --color-primary: #5B423F;
+      --color-secondary: #8b7667;
+      --color-border: rgba(255, 255, 255, 0.88);
+      --color-card: rgba(255, 255, 255, 0.52);
+      --color-card-hover: rgba(255, 255, 255, 0.66);
+      --font-averia: 'Averia Gruesa Libre', 'Noto Sans SC', Georgia, serif;
+      --font-sans: 'Noto Sans SC', 'PingFang SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      --shadow-card: 0 36px 48px -28px rgba(91, 66, 63, 0.12), inset 0 0 22px rgba(255, 255, 255, 0.48);
+      --shadow-soft: 0 10px 26px -10px rgba(91, 66, 63, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--color-bg);
+      color: var(--color-primary);
+      font-family: var(--font-sans);
+      line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* 背景层：浅蓝底 + 柔和黄蓝渐变 + 漂浮模糊气泡 Canvas */
+    .bg-gradient-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(62% 58% at 14% 16%, rgba(255, 232, 158, 0.62) 0%, rgba(255, 232, 158, 0) 70%),
+        radial-gradient(58% 60% at 88% 18%, rgba(47, 203, 231, 0.36) 0%, rgba(47, 203, 231, 0) 68%),
+        radial-gradient(66% 56% at 80% 88%, rgba(255, 223, 138, 0.56) 0%, rgba(255, 223, 138, 0) 70%),
+        radial-gradient(60% 58% at 18% 84%, rgba(122, 217, 240, 0.48) 0%, rgba(122, 217, 240, 0) 72%),
+        linear-gradient(135deg, #d4e8f3 0%, #dfeef7 42%, #eef4e6 74%, #d4e8f3 100%);
+    }
+
+    #bubbles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    /* 通用卡片玻璃拟态 */
+    .card {
+      background: var(--color-card);
+      border: 1.5px solid var(--color-border);
+      border-radius: 38px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, box-shadow 0.32s ease;
+    }
+
+    @supports (corner-shape: squircle) {
+      .card.squircle {
+        corner-shape: squircle;
+        border-radius: 58px;
+      }
+      .card-rounded {
+        corner-shape: squircle;
+        border-radius: 48px;
+      }
+    }
+
+    .card:hover {
+      background: var(--color-card-hover);
+      box-shadow: 0 42px 54px -28px rgba(91, 66, 63, 0.16), inset 0 0 26px rgba(255, 255, 255, 0.62);
+    }
+
+    .card-rounded {
+      border-radius: 30px;
+    }
+
+    .font-averia {
+      font-family: var(--font-averia);
+    }
+
+    .text-linear {
+      background: linear-gradient(135deg, #2fcbe7 0%, #1eaed4 48%, #e9b14c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .bg-linear {
+      background: linear-gradient(135deg, #2fcbe7 0%, #52d8ee 55%, #f2c96b 100%);
+      color: #ffffff;
+    }
+
+    .brand-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #2fcbe7 0%, #24b7d6 100%);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      border-radius: 16px;
+      padding: 9px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 8px 20px -6px rgba(47, 203, 231, 0.55), inset 0 0 12px rgba(255, 255, 255, 0.45);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .brand-btn:hover {
+      transform: scale(1.04) translateY(-1px);
+      box-shadow: 0 12px 24px -6px rgba(47, 203, 231, 0.65), inset 0 0 14px rgba(255, 255, 255, 0.55);
+    }
+
+    .brand-btn:active {
+      transform: scale(0.96);
+    }
+
+    .secondary-text {
+      color: var(--color-secondary);
+    }
+
+    /* 桌面端中心画布舞台：完全复刻 YYsuni/2025-blog-public 绝对定位卡片墙 */
+    .stage-wrapper {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .desktop-stage {
+      position: relative;
+      width: 1120px;
+      height: 860px;
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* 桌面端各卡片精确坐标（以 center = (520, 405), CARD_SPACING = 36 计算） */
+    .desktop-stage .wall-item {
+      position: absolute;
+      opacity: 0;
+      transform: scale(0.84) translateY(12px);
+      animation: cardPopIn 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: calc(var(--order, 1) * 0.085s);
+    }
+
+    @keyframes cardPopIn {
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .desktop-stage .wall-item.card:hover {
+      transform: scale(1.03);
+      z-index: 12;
+    }
+
+    .desktop-stage .wall-item.card:active {
+      transform: scale(0.985);
+    }
+
+    /* 1. HiCard: center (520, 405), w=360, h=288 => left=340, top=261 */
+    .item-hi {
+      left: 340px;
+      top: 261px;
+      width: 360px;
+      height: 288px;
+      --order: 1;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 2. NavCard: w=280, h=434 => left=340-280-36=24, top=261+288-434=115 */
+    .item-nav {
+      left: 24px;
+      top: 115px;
+      width: 280px;
+      height: 434px;
+      --order: 2;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 3. ArtCard: w=360, h=200 => left=340, top=261-200-36=25 */
+    .item-art {
+      left: 340px;
+      top: 25px;
+      width: 360px;
+      height: 200px;
+      padding: 8px;
+      --order: 3;
+      cursor: pointer;
+    }
+
+    /* 4. ClockCard: w=232, h=132, offset=92 => left=340+360+36=736, top=405-92-132=181 */
+    .item-clock {
+      left: 736px;
+      top: 181px;
+      width: 232px;
+      height: 132px;
+      padding: 8px;
+      --order: 4;
+      cursor: pointer;
+    }
+
+    /* 5. WriteButtons: ClockCard上方 => left=736, top=181-18-42=121 */
+    .item-write {
+      left: 736px;
+      top: 119px;
+      width: 210px;
+      height: 44px;
+      --order: 7;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* 6. CalendarCard: w=350, h=286 => left=736, top=405-92+36=349 */
+    .item-calendar {
+      left: 736px;
+      top: 349px;
+      width: 350px;
+      height: 286px;
+      --order: 5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 7. SocialButtons: w=315, h=48 => left=340+360-315=385, top=261+288+36=585 */
+    .item-social {
+      left: 385px;
+      top: 585px;
+      width: 315px;
+      height: 48px;
+      --order: 6;
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* 8. ArticleCard: w=266, h=164 => left=385-36-266=83, top=585 */
+    .item-article {
+      left: 83px;
+      top: 585px;
+      width: 266px;
+      height: 164px;
+      --order: 8;
+      cursor: pointer;
+    }
+
+    /* 9. ShareCard: w=206, h=180 => left=385, top=585+48+36=669 */
+    .item-share {
+      left: 385px;
+      top: 669px;
+      width: 210px;
+      height: 178px;
+      --order: 7;
+    }
+
+    /* 10. LikeButton: ShareCard 右侧 => left=385+210+36=631, top=730 */
+    .item-like {
+      left: 631px;
+      top: 728px;
+      --order: 9;
+    }
+
+    /* 11. MusicCard: CalendarCard 下方 => left=736, top=349+286+36=671 */
+    .item-music {
+      left: 736px;
+      top: 671px;
+      width: 296px;
+      height: 70px;
+      padding: 12px 16px;
+      --order: 8;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ============ 卡片内部细节 ============ */
+
+    /* Hi Card */
+    .avatar-ring {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(47, 203, 231, 0.35), rgba(247, 201, 110, 0.55));
+      box-shadow: 0 16px 32px -6px rgba(91, 66, 63, 0.22);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .avatar-ring:hover {
+      transform: rotate(-6deg) scale(1.06);
+    }
+
+    .avatar-ring svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .hi-title {
+      font-family: var(--font-averia);
+      margin-top: 14px;
+      font-size: 23px;
+      line-height: 1.28;
+      color: var(--color-primary);
+      font-weight: 400;
+    }
+
+    .hi-name {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    /* Art Card */
+    .art-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 30px;
+      overflow: hidden;
+    }
+
+    .art-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .item-art:hover .art-frame svg {
+      transform: scale(1.04);
+    }
+
+    .art-badge {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.95);
+      background: rgba(91, 66, 63, 0.36);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      letter-spacing: 0.3px;
+      pointer-events: none;
+    }
+
+    /* Nav Card */
+    .nav-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--color-primary);
+    }
+
+    .nav-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      box-shadow: 0 10px 18px -5px rgba(91, 66, 63, 0.2);
+      flex-shrink: 0;
+    }
+
+    .nav-brand {
+      font-family: var(--font-averia);
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      line-height: 1;
+    }
+
+    .nav-status {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--color-brand);
+      background: rgba(47, 203, 231, 0.14);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: auto;
+    }
+
+    .nav-group-label {
+      margin-top: 22px;
+      font-size: 12px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--color-secondary);
+      padding-left: 6px;
+    }
+
+    .nav-list {
+      position: relative;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-pill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.46) 100%);
+      box-shadow: 0 6px 16px -6px rgba(91, 66, 63, 0.12);
+      transition: transform 0.34s cubic-bezier(0.34, 1.4, 0.64, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .nav-link {
+      position: relative;
+      z-index: 1;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--color-secondary);
+      font-size: 15px;
+      transition: color 0.2s ease;
+    }
+
+    .nav-link svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      transition: color 0.2s ease, transform 0.25s ease;
+    }
+
+    .nav-link.active {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    .nav-link.active svg {
+      color: var(--color-brand);
+      transform: scale(1.06);
+    }
+
+    /* Clock Card */
+    .clock-inner {
+      width: 100%;
+      height: 100%;
+      background: rgba(139, 118, 103, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      position: relative;
+    }
+
+    .clock-digit {
+      width: 28px;
+      height: 52px;
+      display: block;
+    }
+
+    .clock-colon {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      margin: 0 2px;
+    }
+
+    .clock-colon span {
+      width: 6px;
+      height: 6px;
+      border-radius: 2px;
+      background: var(--color-primary);
+      transition: opacity 0.3s ease;
+    }
+
+    .clock-colon.dim span {
+      opacity: 0.22;
+    }
+
+    .clock-hint {
+      position: absolute;
+      bottom: 8px;
+      right: 16px;
+      font-size: 10px;
+      color: var(--color-secondary);
+      opacity: 0.72;
+      font-family: var(--font-averia);
+    }
+
+    /* Calendar Card */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--color-secondary);
+      font-weight: 500;
+    }
+
+    .cal-tag {
+      font-size: 11px;
+      color: var(--color-brand);
+      background: rgba(47, 203, 231, 0.14);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .cal-grid {
+      margin-top: 12px;
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      font-size: 13px;
+      color: var(--color-secondary);
+    }
+
+    .cal-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      min-height: 28px;
+      user-select: none;
+    }
+
+    .cal-weekday {
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .cal-weekday.is-current {
+      color: var(--color-brand);
+    }
+
+    .cal-day {
+      color: var(--color-primary);
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .cal-day:hover {
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .cal-day.is-today {
+      background: linear-gradient(135deg, #2fcbe7 0%, #24b6d8 70%, #7adcf0 100%);
+      color: #ffffff;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 14px -4px rgba(47, 203, 231, 0.6);
+    }
+
+    /* Social Buttons */
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1.5px solid var(--color-border);
+      background: var(--color-card);
+      color: var(--color-primary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: var(--shadow-soft), inset 0 0 14px rgba(255, 255, 255, 0.45);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+      padding: 0 11px;
+    }
+
+    .social-btn.icon-only {
+      width: 44px;
+      padding: 0;
+    }
+
+    .social-btn.github-btn {
+      background: #1d1a19;
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.28);
+      font-family: var(--font-averia);
+      font-size: 17px;
+      padding: 0 14px;
+      box-shadow: 0 10px 22px -8px rgba(29, 26, 25, 0.45), inset 0 0 12px rgba(255, 255, 255, 0.28);
+    }
+
+    .social-btn:hover {
+      transform: scale(1.07) translateY(-2px);
+    }
+
+    .social-btn:active {
+      transform: scale(0.95);
+    }
+
+    .social-btn svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Write Buttons */
+    .dots-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      border: 1.5px solid var(--color-border);
+      background: var(--color-card);
+      color: var(--color-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: transform 0.22s ease, background-color 0.2s ease;
+    }
+
+    .dots-btn:hover {
+      transform: scale(1.06);
+      background: var(--color-card-hover);
+    }
+
+    /* Article Card */
+    .section-label {
+      font-size: 13px;
+      color: var(--color-secondary);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .article-body {
+      margin-top: 10px;
+      display: flex;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .article-cover {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      background: linear-gradient(135deg, #2fcbe7 0%, #f6d37b 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px -6px rgba(47, 203, 231, 0.5);
+    }
+
+    .article-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .article-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .article-summary {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--color-secondary);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .article-date {
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--color-secondary);
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Share Card */
+    .share-refresh {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.55);
+      color: var(--color-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.3s ease, color 0.2s ease;
+    }
+
+    .share-refresh:hover {
+      color: var(--color-brand);
+      transform: rotate(90deg);
+    }
+
+    .share-content {
+      margin-top: 10px;
+      display: block;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .share-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .share-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #ffffff;
+      box-shadow: 0 8px 16px -6px rgba(91, 66, 63, 0.22);
+    }
+
+    .share-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .share-desc {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--color-secondary);
+      line-height: 1.48;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Music Card */
+    .music-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(47, 203, 231, 0.2), rgba(247, 201, 110, 0.28));
+      color: var(--color-brand);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .music-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .music-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .music-bar {
+      margin-top: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      overflow: hidden;
+    }
+
+    .music-bar-fill {
+      height: 100%;
+      width: 38%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2fcbe7 0%, #f5c663 100%);
+      transition: width 0.4s linear;
+    }
+
+    .music-play-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--color-brand);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px -4px rgba(47, 203, 231, 0.35);
+      transition: transform 0.2s ease;
+    }
+
+    .music-play-btn:hover {
+      transform: scale(1.08);
+    }
+
+    /* Like Button */
+    .like-btn {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 1.5px solid var(--color-border);
+      background: var(--color-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: visible;
+    }
+
+    .like-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .like-btn:active {
+      transform: scale(0.92);
+    }
+
+    .like-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #c5b6ab;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .like-btn.liked .like-count {
+      background: #f4728c;
+      transform: scale(1.08);
+    }
+
+    .like-heart {
+      width: 26px;
+      height: 26px;
+      color: #f6b2bf;
+      fill: #f6b2bf;
+      transition: color 0.25s ease, fill 0.25s ease, transform 0.25s ease;
+    }
+
+    .like-btn.liked .like-heart {
+      color: #f4728c;
+      fill: #f4728c;
+    }
+
+    .like-btn.pop .like-heart {
+      animation: heartbeat 0.55s ease-out;
+    }
+
+    @keyframes heartbeat {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.38) rotate(-8deg); }
+      65% { transform: scale(0.95) rotate(6deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    .like-particle {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      color: #f4728c;
+      animation: particleFly 0.75s ease-out forwards;
+    }
+
+    @keyframes particleFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.4); }
+      60% { opacity: 1; transform: translate(var(--tx), var(--ty)) scale(1.1); }
+      100% { opacity: 0; transform: translate(calc(var(--tx) * 1.25), calc(var(--ty) * 1.25)) scale(0.6); }
+    }
+
+    /* 顶部移动端悬浮导航胶囊（桌面隐藏） */
+    .mobile-nav {
+      display: none;
+    }
+
+    /* Toast 提示 */
+    .toast-box {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--color-primary);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 28px -8px rgba(91, 66, 63, 0.18);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 文章预览模态框 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(91, 66, 63, 0.22);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .modal-mask.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #ffffff;
+      border-radius: 32px;
+      padding: 26px;
+      box-shadow: 0 32px 60px -20px rgba(91, 66, 63, 0.25);
+      transform: scale(0.92) translateY(10px);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-mask.open .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(91, 66, 63, 0.12);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--color-primary);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .modal-body {
+      margin-top: 14px;
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--color-primary);
+    }
+
+    .modal-body p + p {
+      margin-top: 10px;
+    }
+
+    /* ============ 移动端与平板响应式适配 ============ */
+    @media (max-width: 860px) {
+      .stage-wrapper {
+        display: block;
+        padding: 88px 16px 40px;
+      }
+
+      .mobile-nav {
+        position: fixed;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.68);
+        border: 1.5px solid rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 16px 32px -12px rgba(91, 66, 63, 0.18);
+      }
+
+      .mobile-nav-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        overflow: hidden;
+        flex-shrink: 0;
+      }
+
+      .mobile-nav-brand {
+        font-family: var(--font-averia);
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--color-primary);
+        margin-right: 2px;
+      }
+
+      .mobile-nav-icons {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .mobile-nav-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: none;
+        background: transparent;
+        color: var(--color-secondary);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease;
+      }
+
+      .mobile-nav-btn.active,
+      .mobile-nav-btn:hover {
+        background: rgba(255, 255, 255, 0.85);
+        color: var(--color-brand);
+      }
+
+      .desktop-stage {
+        width: 100%;
+        max-width: 440px;
+        height: auto !important;
+        margin: 0 auto;
+        transform: none !important;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .desktop-stage .wall-item {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+
+      .desktop-stage .wall-item.card:hover {
+        transform: translateY(-2px);
+      }
+
+      .item-nav,
+      .item-write {
+        display: none !important;
+      }
+
+      .card {
+        border-radius: 30px;
+        padding: 20px;
+      }
+
+      /* 移动端卡片顺序与跨列排布 */
+      .item-hi {
+        order: 1;
+        grid-column: 1 / -1;
+        padding: 26px 20px;
+      }
+
+      .item-art {
+        order: 2;
+        grid-column: 1 / -1;
+        height: 196px !important;
+        padding: 8px;
+      }
+
+      .item-social {
+        order: 3;
+        grid-column: 1 / -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .item-clock {
+        order: 4;
+        grid-column: 1 / 2;
+        height: 108px !important;
+        padding: 7px;
+      }
+
+      .item-clock .clock-digit {
+        width: 20px;
+        height: 38px;
+      }
+
+      .item-clock .clock-inner {
+        gap: 4px;
+        padding: 8px;
+        border-radius: 23px;
+      }
+
+      .item-like {
+        order: 5;
+        grid-column: 2 / 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--color-card);
+        border: 1.5px solid var(--color-border);
+        border-radius: 30px;
+        box-shadow: var(--shadow-card);
+        backdrop-filter: blur(12px);
+        height: 108px !important;
+      }
+
+      .item-like .like-btn {
+        box-shadow: none;
+        background: rgba(255, 255, 255, 0.72);
+      }
+
+      .item-article {
+        order: 6;
+        grid-column: 1 / -1;
+      }
+
+      .item-share {
+        order: 7;
+        grid-column: 1 / -1;
+      }
+
+      .item-calendar {
+        order: 8;
+        grid-column: 1 / -1;
+      }
+
+      .item-music {
+        order: 9;
+        grid-column: 1 / -1;
+        padding: 14px 18px;
+      }
+    }
+
+    @media (max-width: 370px) {
+      .hi-title {
+        font-size: 20px;
+      }
+      .hi-name {
+        font-size: 28px;
+      }
+      .item-clock .clock-digit {
+        width: 17px;
+        height: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 背景层：浅蓝底 + 黄蓝渐变 + 漂浮模糊气泡 -->
+  <div class="bg-gradient-layer"></div>
+  <canvas id="bubbles-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="toast-box" role="status" aria-live="polite"></div>
+
+  <!-- 移动端悬浮顶部导航胶囊 -->
+  <header class="mobile-nav" aria-label="快捷导航">
+    <div class="mobile-nav-avatar" id="mobile-avatar-slot"></div>
+    <span class="mobile-nav-brand">XIANYU</span>
+    <nav class="mobile-nav-icons">
+      <button class="mobile-nav-btn active" data-nav="近期文章" title="近期文章" aria-label="近期文章">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+      </button>
+      <button class="mobile-nav-btn" data-nav="我的项目" title="我的项目" aria-label="我的项目">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button class="mobile-nav-btn" data-nav="推荐分享" title="推荐分享" aria-label="推荐分享">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+      <button class="mobile-nav-btn" data-nav="关于网站" title="关于网站" aria-label="关于网站">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- 主舞台 -->
+  <main class="stage-wrapper">
+    <div id="desktop-stage" class="desktop-stage">
+
+      <!-- 1. 左侧导航卡 NavCard -->
+      <aside class="card squircle wall-item item-nav" aria-label="主导航">
+        <a href="#top" class="nav-header" onclick="showToast('欢迎来到 XIANYU 的小站 ✨'); return false;">
+          <div class="nav-avatar" id="nav-avatar-slot"></div>
+          <span class="nav-brand">XIANYU</span>
+          <span class="nav-status">Online</span>
+        </a>
+
+        <div class="nav-group-label">General</div>
+
+        <nav class="nav-list" id="nav-list">
+          <div class="nav-pill" id="nav-pill"></div>
+          <a href="#blog" class="nav-link active" data-index="0" data-label="近期文章">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>
+            <span>近期文章</span>
+          </a>
+          <a href="#projects" class="nav-link" data-index="1" data-label="我的项目">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/></svg>
+            <span>我的项目</span>
+          </a>
+          <a href="#about" class="nav-link" data-index="2" data-label="关于网站">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            <span>关于网站</span>
+          </a>
+          <a href="#share" class="nav-link" data-index="3" data-label="推荐分享">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2.5 15.09 8.76 22 9.77 17 14.64 18.18 21.52 12 18.27 5.82 21.52 7 14.64 2 9.77 8.91 8.76 12 2.5"/></svg>
+            <span>推荐分享</span>
+          </a>
+          <a href="#bloggers" class="nav-link" data-index="4" data-label="优秀博客">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z"/></svg>
+            <span>优秀博客</span>
+          </a>
+        </nav>
+      </aside>
+
+      <!-- 2. 正上方大图艺术卡 ArtCard -->
+      <section class="card squircle wall-item item-art" id="art-card" title="点击切换艺术插画" aria-label="艺术画廊卡片">
+        <div class="art-frame" id="art-frame">
+          <!-- 动态插入内置矢量插画 -->
+        </div>
+        <span class="art-badge" id="art-badge">晴空海屿 · 点击换画</span>
+      </section>
+
+      <!-- 3. 正中心 Hi 卡 HiCard -->
+      <section class="card squircle wall-item item-hi" aria-label="个人问候卡片">
+        <div class="avatar-ring" id="hi-avatar-slot" title="戳戳咸鱼 ~"></div>
+        <h1 class="hi-title">
+          <span id="greeting-text">Good Afternoon</span><br />
+          I'm <span class="text-linear hi-name">xianyu</span>, Nice to<br />
+          meet you!
+        </h1>
+      </section>
+
+      <!-- 4. 右上快捷操作按钮 WriteButtons -->
+      <div class="wall-item item-write">
+        <button class="brand-btn" id="write-btn" type="button">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>写文章</span>
+        </button>
+        <button class="dots-btn" id="theme-cycle-btn" type="button" title="切换艺术画作" aria-label="切换艺术画作">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+        </button>
+      </div>
+
+      <!-- 5. 右上七段数码管时钟卡 ClockCard -->
+      <section class="card squircle wall-item item-clock" id="clock-card" title="点击切换是否显示秒针" aria-label="实时数码管时钟">
+        <div class="clock-inner card-rounded" id="clock-display">
+          <!-- 动态渲染七段数码管 SVG -->
+        </div>
+      </section>
+
+      <!-- 6. 右侧日历卡 CalendarCard -->
+      <section class="card squircle wall-item item-calendar" aria-label="本月日历">
+        <div class="cal-header">
+          <span id="cal-title">2026/12/10 周四</span>
+          <span class="cal-tag" id="cal-month-tag">DEC</span>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </section>
+
+      <!-- 7. 中下方社交按钮组 SocialButtons -->
+      <div class="wall-item item-social" aria-label="社交链接">
+        <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="social-btn github-btn" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg>
+          <span>Github</span>
+        </a>
+        <button type="button" class="social-btn icon-only" data-copy="xianyu@blog.dev" title="复制邮箱 xianyu@blog.dev" aria-label="复制邮箱">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        </button>
+        <button type="button" class="social-btn icon-only" data-copy="xianyu_dev" title="复制微信号 xianyu_dev" aria-label="复制微信号">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.69 4C4.99 4 2 6.55 2 9.7c0 1.8 1 3.4 2.57 4.45l-.64 1.93 2.24-1.12c.79.22 1.63.34 2.52.34.33 0 .65-.02.97-.06-.21-.59-.33-1.21-.33-1.86 0-3.09 2.91-5.6 6.5-5.6.28 0 .56.02.83.05C15.96 5.6 12.66 4 8.69 4Zm-2.3 4.6a.95.95 0 1 1 0-1.9.95.95 0 0 1 0 1.9Zm4.6 0a.95.95 0 1 1 0-1.9.95.95 0 0 1 0 1.9Zm4.84.88c-3.13 0-5.67 2.13-5.67 4.76 0 2.63 2.54 4.76 5.67 4.76.67 0 1.32-.1 1.92-.28l1.79.9-.5-1.56c1.27-.87 2.13-2.25 2.13-3.82 0-2.63-2.54-4.76-5.34-4.76Zm-1.9 3.87a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6Zm3.8 0a.8.8 0 1 1 0-1.6.8.8 0 0 1 0 1.6Z"/></svg>
+        </button>
+        <a href="https://x.com/" target="_blank" rel="noopener noreferrer" class="social-btn icon-only" title="X / Twitter" aria-label="X">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.45-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z"/></svg>
+        </a>
+        <a href="https://space.bilibili.com/" target="_blank" rel="noopener noreferrer" class="social-btn icon-only" title="Bilibili" aria-label="Bilibili">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3.5"/><path d="m8 3 2.5 3"/><path d="m16 3-2.5 3"/><path d="M9 11.5v2"/><path d="M15 11.5v2"/></svg>
+        </a>
+      </div>
+
+      <!-- 8. 左下方最新文章卡 ArticleCard -->
+      <article class="card squircle wall-item item-article" id="article-card" aria-label="最新文章">
+        <div class="section-label">
+          <span>最新文章</span>
+          <span style="font-size:11px;color:var(--color-brand);">NEW</span>
+        </div>
+        <div class="article-body">
+          <div class="article-cover" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="50" height="50">
+              <defs>
+                <linearGradient id="covGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#2fcbe7"/>
+                  <stop offset="100%" stop-color="#f7d378"/>
+                </linearGradient>
+              </defs>
+              <rect width="48" height="48" fill="url(#covGrad)"/>
+              <circle cx="34" cy="14" r="7" fill="#fff6d6" opacity="0.9"/>
+              <path d="M0 36 Q14 24 26 32 T48 28 L48 48 L0 48 Z" fill="#ffffff" opacity="0.45"/>
+              <path d="M0 40 Q18 32 32 38 T48 35 L48 48 L0 48 Z" fill="#ffffff" opacity="0.72"/>
+            </svg>
+          </div>
+          <div class="article-info">
+            <h3 class="article-title">在浅蓝与暖黄之间，搭一座数字花园</h3>
+            <p class="article-summary">记录如何用半透明玻璃卡片墙、柔和渐变光晕与极简交互，为自己打造一处安静耐看的个人空间。</p>
+            <p class="article-date">2026/12/08</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 9. 中下方随机推荐分享卡 ShareCard -->
+      <section class="card squircle wall-item item-share" aria-label="随机推荐">
+        <div class="section-label">
+          <span>随机推荐</span>
+          <button type="button" class="share-refresh" id="share-refresh-btn" title="换一个推荐" aria-label="换一个推荐">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+        </div>
+        <a href="#share" class="share-content" id="share-link" target="_blank" rel="noopener noreferrer">
+          <div class="share-top">
+            <div class="share-logo" id="share-logo">F</div>
+            <h3 class="share-name" id="share-name">Figma</h3>
+          </div>
+          <p class="share-desc" id="share-desc">轻盈顺手的协作式界面设计工具，灵感草图到组件系统一站搞定。</p>
+        </a>
+      </section>
+
+      <!-- 10. 点赞红心按钮 LikeButton -->
+      <div class="wall-item item-like">
+        <button type="button" class="like-btn" id="like-btn" aria-label="给小站点个赞">
+          <span class="like-count" id="like-count">128</span>
+          <svg class="like-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </button>
+      </div>
+
+      <!-- 11. 右下方音乐小卡 MusicCard -->
+      <section class="card squircle wall-item item-music" aria-label="正在播放">
+        <div class="music-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div class="music-meta">
+          <div class="music-title" id="music-title">Close To You · Lo-Fi</div>
+          <div class="music-bar">
+            <div class="music-bar-fill" id="music-bar-fill"></div>
+          </div>
+        </div>
+        <button type="button" class="music-play-btn" id="music-play-btn" title="播放/暂停背景节奏" aria-label="播放或暂停">
+          <svg id="music-play-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="7 4 20 12 7 20 7 4"/></svg>
+        </button>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- 文章预览弹窗 -->
+  <div class="modal-mask" id="article-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span style="font-size:12px;color:var(--color-brand);font-weight:600;">最新文章 · 2026/12/08</span>
+          <h2 id="modal-title" style="margin-top:4px;font-size:19px;color:var(--color-primary);">在浅蓝与暖黄之间，搭一座数字花园</h2>
+        </div>
+        <button type="button" class="modal-close" id="modal-close" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>一直很喜欢这种把时间、日历、灵感画作和碎碎念都摊在桌面上的卡片墙首页——就像午后阳光照进浅蓝色的房间，每张半透明白卡都带着一点轻盈的呼吸感。</p>
+        <p>这次给 <strong>XIANYU</strong> 换上了清爽的浅蓝底色 <code>#d4e8f3</code>、流动的黄蓝渐变光晕，搭配温润的暖棕文字与清透的 <code>#2fcbe7</code> 主色。不管是在宽屏桌面还是手机上随手点开，都希望能带来几秒钟的松弛与好心情。</p>
+        <p style="color:var(--color-secondary);font-size:12px;">小提示：可以试试点击上方的艺术画卡换画、点击时钟切换秒数、或戳一下右下角的红心 ~</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========= 1. 咸鱼主题矢量头像（高清离线可用） ========= */
+    const AVATAR_SVG = `
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="avBg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c9f0fa"/>
+            <stop offset="55%" stop-color="#e9f7fc"/>
+            <stop offset="100%" stop-color="#ffeab6"/>
+          </linearGradient>
+          <linearGradient id="fishBody" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#57daf0"/>
+            <stop offset="100%" stop-color="#22b5d4"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="60" fill="url(#avBg)"/>
+        <circle cx="92" cy="28" r="14" fill="#ffe184" opacity="0.85"/>
+        <path d="M12 88 Q36 78 60 88 T108 86 L120 120 L0 120 Z" fill="#9de2f2" opacity="0.65"/>
+        <!-- 悠闲小咸鱼形象 -->
+        <g transform="translate(60, 62)">
+          <!-- 尾巴 -->
+          <path d="M22 2 C34 -10, 42 -14, 42 -2 C42 10, 34 14, 22 4 Z" fill="#2fcbe7" stroke="#5B423F" stroke-width="2.6" stroke-linejoin="round"/>
+          <!-- 背鳍 -->
+          <path d="M-8 -18 C2 -30, 14 -28, 16 -14 Z" fill="#f7c96e" stroke="#5B423F" stroke-width="2.6" stroke-linejoin="round"/>
+          <!-- 身体 -->
+          <ellipse cx="-2" cy="2" rx="30" ry="21" fill="url(#fishBody)" stroke="#5B423F" stroke-width="2.8"/>
+          <!-- 肚皮高光 -->
+          <path d="M-24 8 C-14 20, 12 20, 20 8 C10 13, -12 13, -24 8 Z" fill="#fff9eb" opacity="0.92"/>
+          <!-- 腮红 -->
+          <ellipse cx="-14" cy="6" rx="4.2" ry="2.6" fill="#ff9e9e" opacity="0.72"/>
+          <!-- 眯眯笑眼 -->
+          <path d="M-19 -2 Q-14 -7 -9 -2" fill="none" stroke="#5B423F" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- 小嘴 -->
+          <path d="M-29 4 Q-25 8 -21 4" fill="none" stroke="#5B423F" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- 小泡泡 -->
+          <circle cx="-36" cy="-12" r="4" fill="#ffffff" opacity="0.9" stroke="#2fcbe7" stroke-width="1.5"/>
+          <circle cx="-42" cy="-22" r="2.6" fill="#ffffff" opacity="0.85" stroke="#2fcbe7" stroke-width="1.3"/>
+        </g>
+      </svg>
+    `;
+
+    document.getElementById('hi-avatar-slot').innerHTML = AVATAR_SVG;
+    document.getElementById('nav-avatar-slot').innerHTML = AVATAR_SVG;
+    document.getElementById('mobile-avatar-slot').innerHTML = AVATAR_SVG;
+
+    /* ========= 2. 按时间动态问好 ========= */
+    function updateGreeting() {
+      const hour = new Date().getHours();
+      let text = 'Good Night';
+      if (hour >= 6 && hour < 12) text = 'Good Morning';
+      else if (hour >= 12 && hour < 18) text = 'Good Afternoon';
+      else if (hour >= 18 && hour < 22) text = 'Good Evening';
+      document.getElementById('greeting-text').textContent = text;
+    }
+    updateGreeting();
+
+    /* ========= 3. 艺术大图卡（内置 3 幅治愈系黄蓝矢量插画，点击切换） ========= */
+    const ARTWORKS = [
+      {
+        title: '晴空海屿 · 点击换画',
+        svg: `
+          <svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="sky1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7fdbf2"/>
+                <stop offset="52%" stop-color="#c8eef9"/>
+                <stop offset="100%" stop-color="#ffe7a6"/>
+              </linearGradient>
+              <linearGradient id="sea1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2fcbe7"/>
+                <stop offset="100%" stop-color="#1996b8"/>
+              </linearGradient>
+            </defs>
+            <rect width="720" height="400" fill="url(#sky1)"/>
+            <circle cx="545" cy="112" r="56" fill="#fff3c2" opacity="0.92"/>
+            <circle cx="545" cy="112" r="82" fill="#ffe799" opacity="0.28"/>
+            <!-- 云朵 -->
+            <g fill="#ffffff" opacity="0.88">
+              <ellipse cx="170" cy="108" rx="68" ry="26"/>
+              <ellipse cx="215" cy="96" rx="44" ry="22"/>
+              <ellipse cx="132" cy="112" rx="36" ry="18"/>
+              <ellipse cx="420" cy="154" rx="52" ry="18" opacity="0.72"/>
+            </g>
+            <!-- 远山 -->
+            <path d="M0 265 Q140 185 290 250 T610 235 L720 260 L720 400 L0 400 Z" fill="#89d3e6" opacity="0.7"/>
+            <!-- 海面 -->
+            <rect y="258" width="720" height="142" fill="url(#sea1)"/>
+            <!-- 阳光波纹 -->
+            <g fill="#fff5cc" opacity="0.65">
+              <rect x="492" y="274" width="106" height="6" rx="3"/>
+              <rect x="508" y="294" width="76" height="5" rx="2.5"/>
+              <rect x="520" y="314" width="52" height="5" rx="2.5"/>
+              <rect x="530" y="334" width="32" height="4" rx="2"/>
+            </g>
+            <!-- 前景小岛与灯塔 -->
+            <path d="M-20 340 Q120 266 250 328 T420 400 L-20 400 Z" fill="#f5d58e"/>
+            <path d="M-20 358 Q115 296 238 354 L280 400 L-20 400 Z" fill="#e5b869" opacity="0.55"/>
+            <!-- 小白船 -->
+            <g transform="translate(362, 244)">
+              <path d="M0 24 L42 24 L34 34 L8 34 Z" fill="#5B423F"/>
+              <path d="M20 0 L20 24 L36 22 Z" fill="#ffffff"/>
+              <path d="M18 4 L18 24 L6 22 Z" fill="#ffe7a6"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        title: '午后窗台 · 点击换画',
+        svg: `
+          <svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffd98a"/>
+                <stop offset="55%" stop-color="#f8eed2"/>
+                <stop offset="100%" stop-color="#bce7f5"/>
+              </linearGradient>
+            </defs>
+            <rect width="720" height="400" fill="url(#sky2)"/>
+            <circle cx="210" cy="145" r="70" fill="#ffffff" opacity="0.55"/>
+            <path d="M0 290 Q180 225 360 275 T720 245 L720 400 L0 400 Z" fill="#46cbe4" opacity="0.55"/>
+            <path d="M0 325 Q220 270 460 322 T720 302 L720 400 L0 400 Z" fill="#2fcbe7" opacity="0.72"/>
+            <!-- 几只飞鸟 -->
+            <g fill="none" stroke="#5B423F" stroke-width="3" stroke-linecap="round" opacity="0.7">
+              <path d="M440 120 Q450 110 460 120 Q470 110 480 120"/>
+              <path d="M495 148 Q503 140 511 148 Q519 140 527 148"/>
+              <path d="M410 156 Q417 149 424 156 Q431 149 438 156"/>
+            </g>
+            <!-- 柔和光斑 -->
+            <circle cx="570" cy="105" r="32" fill="#ffffff" opacity="0.4"/>
+            <circle cx="615" cy="145" r="18" fill="#ffe599" opacity="0.6"/>
+          </svg>
+        `
+      },
+      {
+        title: '星夜蓝湾 · 点击换画',
+        svg: `
+          <svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="sky3" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2c6f91"/>
+                <stop offset="55%" stop-color="#3faec9"/>
+                <stop offset="100%" stop-color="#f2cf7e"/>
+              </linearGradient>
+            </defs>
+            <rect width="720" height="400" fill="url(#sky3)"/>
+            <!-- 弯月 -->
+            <path d="M560 72 A42 42 0 1 0 605 130 A34 34 0 1 1 560 72 Z" fill="#fff4c4"/>
+            <!-- 星光 -->
+            <g fill="#ffffff" opacity="0.9">
+              <circle cx="120" cy="78" r="3"/><circle cx="195" cy="52" r="2.2"/><circle cx="280" cy="96" r="2.8"/>
+              <circle cx="375" cy="64" r="2"/><circle cx="445" cy="112" r="3.2"/><circle cx="155" cy="148" r="2"/>
+            </g>
+            <!-- 远岸剪影 -->
+            <path d="M0 280 Q190 218 370 270 T720 258 L720 400 L0 400 Z" fill="#235b78" opacity="0.72"/>
+            <path d="M0 318 Q240 288 490 326 T720 310 L720 400 L0 400 Z" fill="#184359" opacity="0.82"/>
+            <!-- 岸边小灯火 -->
+            <g fill="#ffe082">
+              <circle cx="215" cy="272" r="3.5"/><circle cx="235" cy="276" r="2.5"/><circle cx="255" cy="273" r="3"/>
+              <circle cx="510" cy="285" r="3.5"/><circle cx="528" cy="282" r="2.5"/>
+            </g>
+          </svg>
+        `
+      }
+    ];
+
+    let currentArtIndex = 0;
+    function renderArt() {
+      const art = ARTWORKS[currentArtIndex];
+      document.getElementById('art-frame').innerHTML = art.svg;
+      document.getElementById('art-badge').textContent = art.title;
+    }
+    renderArt();
+
+    function cycleArt() {
+      currentArtIndex = (currentArtIndex + 1) % ARTWORKS.length;
+      renderArt();
+      showToast('已切换艺术插画：' + ARTWORKS[currentArtIndex].title.split(' · ')[0]);
+    }
+    document.getElementById('art-card').addEventListener('click', cycleArt);
+    document.getElementById('theme-cycle-btn').addEventListener('click', cycleArt);
+
+    /* ========= 4. 七段数码管时钟（复刻 YYsuni SVG 路径） ========= */
+    const SEGMENT_MAP = {
+      0: [true, true, true, true, true, true, false],
+      1: [false, true, true, false, false, false, false],
+      2: [true, true, false, true, true, false, true],
+      3: [true, true, true, true, false, false, true],
+      4: [false, true, true, false, false, true, true],
+      5: [true, false, true, true, false, true, true],
+      6: [true, false, true, true, true, true, true],
+      7: [true, true, true, false, false, false, false],
+      8: [true, true, true, true, true, true, true],
+      9: [true, true, true, true, false, true, true]
+    };
+
+    function createDigitSVG(num) {
+      const seg = SEGMENT_MAP[num] || SEGMENT_MAP[0];
+      const on = '#5B423F';
+      const off = 'rgba(91, 66, 63, 0.08)';
+      return `
+        <svg class="clock-digit" viewBox="0 0 29 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4.24 3.37C3.04 2.09 3.95 0 5.7 0H22.47C24.22 0 25.12 2.09 23.93 3.37L23.61 3.7C23.24 4.1 22.71 4.33 22.15 4.33H6.01C5.46 4.33 4.93 4.1 4.55 3.7L4.24 3.37Z" fill="${seg[0] ? on : off}"/>
+          <path d="M3.85 24.13C4.17 23.94 4.53 23.83 4.9 23.83H23.3C23.65 23.83 23.99 23.92 24.29 24.1L24.59 24.26C25.93 25.03 25.93 26.97 24.59 27.74L24.29 27.9C23.99 28.08 23.65 28.17 23.3 28.17H4.9C4.53 28.17 4.17 28.06 3.85 27.87L3.58 27.7C2.31 26.92 2.31 25.08 3.58 24.3L3.85 24.13Z" fill="${seg[6] ? on : off}"/>
+          <path d="M3.06 23.55C1.73 24.38 0 23.42 0 21.85V5.7C0 3.95 2.09 3.04 3.37 4.24L3.7 4.55C4.1 4.93 4.33 5.46 4.33 6.01V21.64C4.33 22.33 3.98 22.97 3.39 23.34L3.06 23.55Z" fill="${seg[5] ? on : off}"/>
+          <path d="M24.85 4.26C26.14 3.13 28.17 4.04 28.17 5.76V21.85C28.17 23.42 26.44 24.38 25.11 23.55L24.77 23.34C24.19 22.97 23.83 22.33 23.83 21.64V6.05C23.83 5.48 24.08 4.93 24.52 4.55L24.85 4.26Z" fill="${seg[1] ? on : off}"/>
+          <path d="M23.93 48.63C25.12 49.91 24.22 52 22.47 52H5.7C3.95 52 3.04 49.91 4.24 48.63L4.55 48.3C4.93 47.9 5.46 47.67 6.01 47.67H22.15C22.71 47.67 23.24 47.9 23.61 48.3L23.93 48.63Z" fill="${seg[3] ? on : off}"/>
+          <path d="M25.19 28.49C26.52 27.74 28.17 28.7 28.17 30.23V46.63C28.17 48.41 26.01 49.3 24.75 48.04L24.42 47.71C24.04 47.34 23.83 46.83 23.83 46.3V30.42C23.83 29.7 24.22 29.03 24.85 28.68L25.19 28.49Z" fill="${seg[2] ? on : off}"/>
+          <path d="M3.46 47.79C2.22 49.1 0 48.23 0 46.42V30.15C0 28.58 1.73 27.62 3.06 28.45L3.39 28.66C3.98 29.03 4.33 29.67 4.33 30.36V46.06C4.33 46.57 4.14 47.06 3.79 47.43L3.46 47.79Z" fill="${seg[4] ? on : off}"/>
+        </svg>
+      `;
+    }
+
+    let showSeconds = false;
+    function renderClock() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      const s = String(now.getSeconds()).padStart(2, '0');
+      const dim = now.getSeconds() % 2 === 1 ? 'dim' : '';
+      const colonHTML = `<div class="clock-colon ${dim}"><span></span><span></span></div>`;
+
+      const container = document.getElementById('clock-display');
+      if (showSeconds) {
+        container.innerHTML =
+          createDigitSVG(+h[0]) + createDigitSVG(+h[1]) +
+          colonHTML +
+          createDigitSVG(+m[0]) + createDigitSVG(+m[1]) +
+          colonHTML +
+          createDigitSVG(+s[0]) + createDigitSVG(+s[1]);
+        container.querySelectorAll('.clock-digit').forEach(el => {
+          el.style.width = window.innerWidth <= 860 ? '14px' : '20px';
+          el.style.height = window.innerWidth <= 860 ? '26px' : '38px';
+        });
+      } else {
+        container.innerHTML =
+          createDigitSVG(+h[0]) + createDigitSVG(+h[1]) +
+          colonHTML +
+          createDigitSVG(+m[0]) + createDigitSVG(+m[1]) +
+          `<span class="clock-hint">:${s}</span>`;
+      }
+    }
+    renderClock();
+    setInterval(renderClock, 1000);
+
+    document.getElementById('clock-card').addEventListener('click', () => {
+      showSeconds = !showSeconds;
+      renderClock();
+      showToast(showSeconds ? '已开启完整秒数显示' : '已切换为极简时分显示');
+    });
+
+    /* ========= 5. 动态日历卡 ========= */
+    function renderCalendar() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const today = now.getDate();
+      const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+      const weekFull = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+      const monthEn = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+      document.getElementById('cal-title').textContent = `${year}/${month + 1}/${today} ${weekFull[now.getDay()]}`;
+      document.getElementById('cal-month-tag').textContent = monthEn[month];
+
+      const currentWeekdayIndex = (now.getDay() + 6) % 7;
+      const firstDay = new Date(year, month, 1);
+      const firstWeekdayIndex = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let html = '';
+      weekdays.forEach((w, idx) => {
+        html += `<div class="cal-cell cal-weekday ${idx === currentWeekdayIndex ? 'is-current' : ''}">${w}</div>`;
+      });
+      for (let i = 0; i < firstWeekdayIndex; i++) {
+        html += `<div class="cal-cell"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        html += `<div class="cal-cell cal-day ${d === today ? 'is-today' : ''}">${d}</div>`;
+      }
+      document.getElementById('cal-grid').innerHTML = html;
+    }
+    renderCalendar();
+
+    /* ========= 6. 导航卡弹簧胶囊跟随 ========= */
+    const navLinks = document.querySelectorAll('#nav-list .nav-link');
+    const navPill = document.getElementById('nav-pill');
+    let activeNavIdx = 0;
+
+    function moveNavPill(index) {
+      navPill.style.transform = `translateY(${index * 54}px)`;
+      navLinks.forEach((el, i) => el.classList.toggle('active', i === index));
+    }
+    moveNavPill(0);
+
+    navLinks.forEach((link, idx) => {
+      link.addEventListener('mouseenter', () => moveNavPill(idx));
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        activeNavIdx = idx;
+        moveNavPill(idx);
+        showToast(`当前位于首页 ·「${link.dataset.label}」模块敬请期待`);
+      });
+    });
+
+    document.getElementById('nav-list').addEventListener('mouseleave', () => {
+      moveNavPill(activeNavIdx);
+    });
+
+    document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        showToast(`正在浏览 · ${btn.dataset.nav}`);
+      });
+    });
+
+    /* ========= 7. 随机推荐分享卡 ========= */
+    const SHARE_LIST = [
+      {
+        name: 'Raycast',
+        logo: 'R',
+        bg: 'linear-gradient(135deg, #ff6363, #ff9a76)',
+        url: 'https://www.raycast.com/',
+        desc: '极速顺手的效率启动器，剪贴板历史、窗口管理与快捷指令一气呵成。'
+      },
+      {
+        name: 'Excalidraw',
+        logo: 'E',
+        bg: 'linear-gradient(135deg, #2fcbe7, #698bf5)',
+        url: 'https://excalidraw.com/',
+        desc: '手绘风格在线白板，随手画架构图、流程草图与脑暴卡片超治愈。'
+      },
+      {
+        name: 'Tailwind CSS',
+        logo: 'T',
+        bg: 'linear-gradient(135deg, #38bdf8, #2fcbe7)',
+        url: 'https://tailwindcss.com/',
+        desc: '原子化样式框架，写响应式与精致微交互时顺畅得停不下来。'
+      },
+      {
+        name: 'Obsidian',
+        logo: 'O',
+        bg: 'linear-gradient(135deg, #9d7bf2, #2fcbe7)',
+        url: 'https://obsidian.md/',
+        desc: '本地优先的双链笔记工具，把零散灵感沉淀成长期生长的知识网络。'
+      }
+    ];
+
+    let shareIdx = Math.floor(Math.random() * SHARE_LIST.length);
+    function renderShare() {
+      const item = SHARE_LIST[shareIdx];
+      document.getElementById('share-logo').textContent = item.logo;
+      document.getElementById('share-logo').style.background = item.bg;
+      document.getElementById('share-name').textContent = item.name;
+      document.getElementById('share-desc').textContent = item.desc;
+      document.getElementById('share-link').href = item.url;
+    }
+    renderShare();
+
+    document.getElementById('share-refresh-btn').addEventListener('click', (e) => {
+      e.preventDefault();
+      shareIdx = (shareIdx + 1) % SHARE_LIST.length;
+      renderShare();
+    });
+
+    /* ========= 8. 社交按钮复制 & Hi 头像彩蛋 & 写文章 ========= */
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = btn.getAttribute('data-copy');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        showToast(`已复制：${text}`);
+      });
+    });
+
+    document.getElementById('hi-avatar-slot').addEventListener('click', () => {
+      const quotes = [
+        '咸鱼今天也在认真晒太阳 ☀️',
+        'Nice to meet you! 欢迎常来逛逛 🐟',
+        '浅蓝配暖黄，心情自动变好 ✨'
+      ];
+      showToast(quotes[Math.floor(Math.random() * quotes.length)]);
+    });
+
+    document.getElementById('write-btn').addEventListener('click', () => {
+      showToast('正在打开灵感草稿箱 ✍️');
+    });
+
+    /* ========= 9. 点赞按钮（粒子动画 + 本地持久化） ========= */
+    const likeBtn = document.getElementById('like-btn');
+    const likeCountEl = document.getElementById('like-count');
+    let likeCount = Number(localStorage.getItem('xianyu_likes') || 128);
+    let hasLiked = localStorage.getItem('xianyu_liked') === '1';
+    likeCountEl.textContent = likeCount;
+    if (hasLiked) likeBtn.classList.add('liked');
+
+    likeBtn.addEventListener('click', () => {
+      likeCount += 1;
+      likeCountEl.textContent = likeCount;
+      likeBtn.classList.add('liked');
+      likeBtn.classList.remove('pop');
+      void likeBtn.offsetWidth;
+      likeBtn.classList.add('pop');
+      localStorage.setItem('xianyu_likes', String(likeCount));
+      localStorage.setItem('xianyu_liked', '1');
+
+      // 生成 6 颗飞散红心粒子
+      for (let i = 0; i < 6; i++) {
+        const p = document.createElement('span');
+        p.className = 'like-particle';
+        const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.5;
+        const dist = 26 + Math.random() * 22;
+        p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        p.innerHTML = '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
+        likeBtn.appendChild(p);
+        setTimeout(() => p.remove(), 780);
+      }
+      showToast('收到你的小红心啦 💕');
+    });
+
+    /* ========= 10. 音乐小卡动态进度条 ========= */
+    let musicPlaying = false;
+    let musicProgress = 38;
+    let musicTimer = null;
+    const playBtn = document.getElementById('music-play-btn');
+    const playIcon = document.getElementById('music-play-icon');
+    const barFill = document.getElementById('music-bar-fill');
+
+    playBtn.addEventListener('click', () => {
+      musicPlaying = !musicPlaying;
+      if (musicPlaying) {
+        playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+        musicTimer = setInterval(() => {
+          musicProgress = musicProgress >= 100 ? 0 : musicProgress + 1.2;
+          barFill.style.width = `${musicProgress}%`;
+        }, 400);
+        showToast('正在播放 · Close To You 🎵');
+      } else {
+        playIcon.innerHTML = '<polygon points="7 4 20 12 7 20 7 4"/>';
+        clearInterval(musicTimer);
+      }
+    });
+
+    /* ========= 11. 文章预览模态框 ========= */
+    const modal = document.getElementById('article-modal');
+    document.getElementById('article-card').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+
+    /* ========= 12. Toast 通知 ========= */
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast');
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.remove('show'), 2200);
+    }
+
+    /* ========= 13. 桌面舞台自适应缩放（适配 1024px~2560px 屏幕） ========= */
+    function fitDesktopStage() {
+      const stage = document.getElementById('desktop-stage');
+      if (window.innerWidth <= 860) {
+        stage.style.transform = '';
+        return;
+      }
+      const scaleX = (window.innerWidth - 48) / 1120;
+      const scaleY = (window.innerHeight - 40) / 860;
+      const scale = Math.min(1, scaleX, scaleY);
+      stage.style.transform = `scale(${scale.toFixed(4)})`;
+    }
+    fitDesktopStage();
+    window.addEventListener('resize', fitDesktopStage);
+
+    /* ========= 14. 柔和黄蓝漂浮模糊气泡 Canvas（复刻 BlurredBubblesBackground） ========= */
+    (function initBubbles() {
+      const canvas = document.getElementById('bubbles-canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const palette = [
+        'rgba(255, 224, 130, 0.52)',
+        'rgba(47, 203, 231, 0.36)',
+        'rgba(255, 238, 173, 0.56)',
+        'rgba(126, 222, 245, 0.44)',
+        'rgba(247, 206, 118, 0.42)'
+      ];
+
+      let width = 0, height = 0;
+      const bubbles = [];
+
+      function resize() {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+
+      for (let i = 0; i < 6; i++) {
+        const r = 180 + Math.random() * 190;
+        bubbles.push({
+          x: Math.random() * width,
+          y: height * (0.2 + Math.random() * 0.8),
+          r,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.3,
+          color: palette[i % palette.length]
+        });
+      }
+
+      let lastFrame = 0;
+      function tick(ts) {
+        requestAnimationFrame(tick);
+        if (ts - lastFrame < 50) return; // 约 20fps，顺滑且低功耗
+        lastFrame = ts;
+
+        ctx.clearRect(0, 0, width, height);
+        for (const b of bubbles) {
+          b.x += b.vx;
+          b.y += b.vy;
+          if (b.x < -b.r * 0.5 || b.x > width + b.r * 0.5) b.vx *= -1;
+          if (b.y < -b.r * 0.3 || b.y > height + b.r * 0.5) b.vy *= -1;
+
+          const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+          grad.addColorStop(0, b.color);
+          grad.addColorStop(1, 'rgba(212, 232, 243, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
