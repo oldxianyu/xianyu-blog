@@ -26,9 +26,12 @@ if ($wq->have_posts()) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Xianyu · Deep Space Digital Garden</title>
   <meta name="description" content="Xianyu 的个人数字花园 — 深空蓝玻璃拟态 Bento 主页与 3D 实时访客地球" />
+  <link rel="preconnect" href="https://b2.502211.xyz" crossorigin />
+  <link rel="preload" href="https://b2.502211.xyz/file/xianyub2/wp-assets/countries-110m.json" as="fetch" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
   <script>
     (function () {
       try {
@@ -4143,9 +4146,9 @@ if ($wq->have_posts()) {
     </div>
   </main>
 
-  <!-- 3D 地球依赖（CDN 引入，失败时自动降级为内置 Canvas 3D 地球） -->
-  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.35.1/dist/globe.gl.min.js" defer></script>
+  <!-- 3D 地球依赖（托管至 b2.502211.xyz 边缘强缓存，异常时自动降级为内置 Canvas 3D 地球） -->
+  <script src="https://b2.502211.xyz/file/xianyub2/wp-assets/topojson-client.min.js" defer></script>
+  <script src="https://b2.502211.xyz/file/xianyub2/wp-assets/globe.gl.min.js" defer></script>
 
   <script>
     /* =========================================================================
@@ -4183,8 +4186,9 @@ if ($wq->have_posts()) {
         'https://ipapi.co/json/',
         'https://api.ip.sb/geoip'
       ],
-      worldTopoUrl: 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json',
+      worldTopoUrl: 'https://b2.502211.xyz/file/xianyub2/wp-assets/countries-110m.json',
       worldTopoUrls: [
+        'https://b2.502211.xyz/file/xianyub2/wp-assets/countries-110m.json',
         'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json',
         'https://unpkg.com/world-atlas@2/countries-110m.json'
       ],
@@ -5458,7 +5462,7 @@ if ($wq->have_posts()) {
         updateVisitorCapsule(currentVisitor.city);
       }
 
-      window.addEventListener('load', () => {
+      function bootGlobe() {
         if (typeof window.Globe === 'function') {
           try {
             Promise.resolve(mountGlobeGL()).catch(() => {
@@ -5472,7 +5476,12 @@ if ($wq->have_posts()) {
         } else {
           mountCanvasFallbackGlobe();
         }
-      });
+      }
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootGlobe, { once: true });
+      } else {
+        bootGlobe();
+      }
     })();
 
     /* =========================================================================
